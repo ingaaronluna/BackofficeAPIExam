@@ -27,6 +27,11 @@ public class UsuariosController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UsuarioDto>> ObtenerPorId(int id)
     {
+        if (!User.IsInRole("Administrador") && (!int.TryParse(User.FindFirst("sub")?.Value, out var usuarioId) || usuarioId != id))
+        {
+            return Forbid();
+        }
+
         var usuario = await _service.ObtenerPorIdAsync(id);
         if (usuario != null && !User.IsInRole("Administrador"))
         {
