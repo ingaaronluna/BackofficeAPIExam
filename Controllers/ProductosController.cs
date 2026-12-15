@@ -25,7 +25,7 @@ public class ProductosController : ControllerBase
     {
         if (pagina < 1 || tamano < 1 || tamano > 50)
         {
-            return BadRequest(new { mensaje = "Paginación inválida" });
+            return BadRequest(new { mensaje = "Paginacion invalida" });
         }
 
         return Ok(await _service.ListarAsync(categoriaId, pagina, tamano));
@@ -35,6 +35,7 @@ public class ProductosController : ControllerBase
     public async Task<ActionResult<ProductoDto>> ObtenerPorId(int id)
     {
         var producto = await _service.ObtenerPorIdAsync(id);
+
         return producto is null ? NotFound() : Ok(producto);
     }
 
@@ -43,18 +44,21 @@ public class ProductosController : ControllerBase
     public async Task<ActionResult<ProductoDto>> Crear(ProductoCrearDto dto)
     {
         var creado = await _service.CrearAsync(dto);
+
         if (creado is null)
         {
-            return BadRequest(new { mensaje = "La categoría indicada no existe" });
+            return BadRequest(new { mensaje = "La categoria indicada no existe" });
         }
 
         return CreatedAtAction(nameof(ObtenerPorId), new { id = creado.Id }, creado);
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Desactivar(int id)
     {
         var desactivado = await _service.DesactivarAsync(id);
+
         return desactivado ? NoContent() : NotFound();
     }
 }

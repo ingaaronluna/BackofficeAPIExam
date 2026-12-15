@@ -1,4 +1,4 @@
-using BackofficeApi.Dtos;
+﻿using BackofficeApi.Dtos;
 using BackofficeApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -27,8 +27,30 @@ public class UsuariosController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UsuarioDto>> ObtenerPorId(int id)
     {
+        bool esAdmin = User.IsInRole("Administrador");
+
+        if (!esAdmin)
+        {
+            if (!int.TryParse(User.FindFirst("sub")?.Value, out int usuarioId)
+                || usuarioId != id)
+            {
+                return Forbid();
+            }
+        }
+
         var usuario = await _service.ObtenerPorIdAsync(id);
-        return usuario is null ? NotFound() : Ok(usuario);
+
+        if (usuario is null)
+        {
+            return NotFound();
+        }
+
+        if (!esAdmin)
+        {
+            usuario.Telefono = null;
+        }
+
+        return Ok(usuario);
     }
 
     [HttpPost]
@@ -36,6 +58,7 @@ public class UsuariosController : ControllerBase
     public async Task<ActionResult<UsuarioDto>> Crear(UsuarioCrearDto dto)
     {
         var creado = await _service.CrearAsync(dto);
+
         if (creado is null)
         {
             return Conflict(new { mensaje = "Ya existe un usuario con ese correo" });
