@@ -50,6 +50,7 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
+  "codigo": "AUD-001",
   "nombre": "Auriculares",
   "precio": 25.50,
   "stock": 40,

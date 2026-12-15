@@ -23,7 +23,10 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("Falta la cadena de conexión DefaultConnection");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+    //Examen final tec-web
+    //Tuve que cambiar usando el program del anterior repo porque tenia problemas en esta parte
+    options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 36))));
+
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi(options =>
