@@ -23,7 +23,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("Falta la cadena de conexión DefaultConnection");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 42))));
+
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi(options =>
@@ -59,11 +60,14 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 // CORS (Unidad 4, clase 1)
+var corsOrigen = builder.Configuration["Cors:Origen"]
+    ?? throw new InvalidOperationException("Falta la configuración Cors:Origen");
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Backoffice", policy =>
     {
-        policy.WithOrigins("http://localhost:3000")
+        policy.WithOrigins(corsOrigen) // CAMBIO B3
               .WithMethods("GET", "POST", "PUT", "DELETE")
               .WithHeaders("Content-Type", "Authorization");
     });
