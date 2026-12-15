@@ -26,7 +26,6 @@ public class UsuariosController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    [Authorize(Roles = "Usuario")]
     public async Task<ActionResult<UsuarioDto>> ObtenerPorId(int id)
     {
         var esElMismo = User.FindFirstValue("sub") == id.ToString();

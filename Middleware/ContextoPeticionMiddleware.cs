@@ -1,7 +1,9 @@
+using Microsoft.EntityFrameworkCore;
+using Serilog.Context;
+using Serilog.Core;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
-using Serilog.Context;
 
 namespace BackofficeApi.Middleware;
 
@@ -40,6 +42,7 @@ public class ContextoPeticionMiddleware
             {
                 await _siguiente(contexto);
             }
+
             finally
             {
                 reloj.Stop();
@@ -52,6 +55,16 @@ public class ContextoPeticionMiddleware
                     contexto.Response.StatusCode,
                     reloj.ElapsedMilliseconds,
                     usuario);
+
+                if (contexto.Response.StatusCode == StatusCodes.Status403Forbidden)
+                {
+                    _logger.LogWarning(
+                        "Acceso denegado (403) a {Method} {Path} (evento {AuthorizedEventId})",
+                        contexto.Request.Method,
+                        contexto.Request.Path.Value,
+                        usuario);
+                }
+
             }
         }
     }
