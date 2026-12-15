@@ -16,4 +16,8 @@ public class ProductoCrearDto
 
     [Range(1, int.MaxValue, ErrorMessage = "Indique una categoría válida")]
     public int CategoriaId { get; set; }
+
+    [Required(ErrorMessage = "El codigo es obligatorio")]
+    [StringLength(30)]
+    public string Codigo { get; set; } = string.Empty;
 }
