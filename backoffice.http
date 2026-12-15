@@ -1,0 +1,89 @@
+@host = http://localhost:5000
+
+### Token
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana@correo.com",
+  "password": "ClaveSegura123"
+}
+
+@token = {{login.response.body.$.token}}
+
+### Quién soy
+GET {{host}}/api/auth/yo
+Authorization: Bearer {{token}}
+
+### Categorías
+GET {{host}}/api/categorias
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/api/categorias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Electrónica",
+  "descripcion": "Dispositivos y accesorios"
+}
+
+###
+PUT {{host}}/api/categorias/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Electrónica y tecnología",
+  "descripcion": "Dispositivos, accesorios y más"
+}
+
+###
+DELETE {{host}}/api/categorias/99
+Authorization: Bearer {{token}}
+
+### Productos
+POST {{host}}/api/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Auriculares",
+  "precio": 25.50,
+  "stock": 40,
+  "categoriaId": 1
+}
+
+###
+GET {{host}}/api/productos?pagina=1&tamano=5
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/productos?categoriaId=1
+Authorization: Bearer {{token}}
+
+###
+DELETE {{host}}/api/productos/1
+Authorization: Bearer {{token}}
+
+### Usuarios
+GET {{host}}/api/usuarios
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/usuarios/1
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/api/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Luis Pérez",
+  "email": "luis@correo.com",
+  "password": "ClaveSegura123",
+  "telefono": "70123456"
+}
