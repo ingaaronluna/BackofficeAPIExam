@@ -28,6 +28,10 @@ public class UsuariosController : ControllerBase
     public async Task<ActionResult<UsuarioDto>> ObtenerPorId(int id)
     {
         var usuario = await _service.ObtenerPorIdAsync(id);
+        if (usuario != null && !User.IsInRole("Administrador"))
+        {
+            usuario.Telefono = null;
+        }
         return usuario is null ? NotFound() : Ok(usuario);
     }
 

@@ -42,7 +42,15 @@ public class ProductosController : ControllerBase
     [Authorize(Roles = "Administrador")]
     public async Task<ActionResult<ProductoDto>> Crear(ProductoCrearDto dto)
     {
-        var creado = await _service.CrearAsync(dto);
+        ProductoDto? creado;
+        try
+        {
+            creado = await _service.CrearAsync(dto);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException ex) when (ex.InnerException is MySqlConnector.MySqlException { Number: 1062 })
+        {
+            return Conflict(new { mensaje = "Ya existe un producto con ese código" });
+        }
         if (creado is null)
         {
             return BadRequest(new { mensaje = "La categoría indicada no existe" });
