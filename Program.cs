@@ -153,6 +153,5 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-app.MapGet("/api/prueba-error", () => { throw new InvalidOperationException("Error temporal de prueba"); });
 
 app.Run();
