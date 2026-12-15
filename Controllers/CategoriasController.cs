@@ -31,7 +31,7 @@ public class CategoriasController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Administrador")]
+   // [Authorize(Roles = "Administrador")]
     public async Task<ActionResult<CategoriaDto>> Crear(CategoriaCrearDto dto)
     {
         var creada = await _service.CrearAsync(dto);
@@ -39,7 +39,7 @@ public class CategoriasController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Administrador")]
+   // [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Actualizar(int id, CategoriaCrearDto dto)
     {
         var actualizada = await _service.ActualizarAsync(id, dto);
@@ -47,7 +47,7 @@ public class CategoriasController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Administrador")]
+   // [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Eliminar(int id)
     {
         var resultado = await _service.EliminarAsync(id);

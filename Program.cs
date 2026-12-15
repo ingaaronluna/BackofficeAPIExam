@@ -11,19 +11,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Serilog;
 
+
 var builder = WebApplication.CreateBuilder(args);
-
-// Logs (Unidad 4, clase 3)
-builder.Host.UseSerilog((contexto, configuracion) => configuracion
-    .ReadFrom.Configuration(contexto.Configuration)
-    .Enrich.FromLogContext());
-
-// Base de datos (Almacenamiento, clase 2)
-//var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-//    ?? throw new InvalidOperationException("Falta la cadena de conexión DefaultConnection");
-
-//builder.Services.AddDbContext<AppDbContext>(options =>
-//    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
 builder.Host.UseSerilog((contexto, configuracion) => configuracion
     .ReadFrom.Configuration(contexto.Configuration)
@@ -33,7 +22,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException("Falta la cadena de conexión DefaultConnection");
 
 // Versión del servidor MySQL: se configura en "MySql:Version" (debe coincidir con la que tengan instalada)
-var versionMySql = Version.Parse(builder.Configuration["MySql:Version"] ?? "8.0.42");
+var versionMySql = Version.Parse(builder.Configuration["MySql:Version"] ?? "8.0.46");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
@@ -41,31 +30,24 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         new MySqlServerVersion(versionMySql),
         mySqlOptions => mySqlOptions.EnableRetryOnFailure()));
 
-
 builder.Services.AddControllers();
 builder.Services.AddOpenApi(options =>
 {
-    // Esquema JWT para que Swagger muestre el botón "Authorize"
-    options.AddDocumentTransformer((documento, contexto, ct) =>
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
     {
-        documento.Components ??= new OpenApiComponents();
-        documento.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-        documento.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        var components = document.Components ??= new OpenApiComponents();
+        var securitySchemes = components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        securitySchemes["Bearer"] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.Http,
             Scheme = "bearer",
             BearerFormat = "JWT",
-            Description = "Pega el token obtenido en POST /api/auth/login"
+            Description = "Ingrese el token JWT. No incluya el prefijo Bearer."
         };
-        documento.Security ??= [];
-        documento.Security.Add(new OpenApiSecurityRequirement
-        {
-            [new OpenApiSecuritySchemeReference("Bearer", documento)] = []
-        });
+
         return Task.CompletedTask;
     });
 });
-
 // Servicios
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
