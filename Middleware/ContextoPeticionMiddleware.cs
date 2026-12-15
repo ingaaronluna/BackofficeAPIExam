@@ -21,6 +21,7 @@ public class ContextoPeticionMiddleware
     {
         var correlationId = Guid.NewGuid().ToString("N")[..8];
         contexto.Response.Headers[CabeceraCorrelacion] = correlationId;
+        contexto.Items["CorrelationId"] = correlationId;
 
         var ip = contexto.Connection.RemoteIpAddress?.ToString() ?? "desconocido";
         var agente = contexto.Request.Headers.UserAgent.ToString();
@@ -44,6 +45,11 @@ public class ContextoPeticionMiddleware
             {
                 reloj.Stop();
                 var usuario = contexto.User.FindFirst("sub")?.Value ?? "anonimo";
+
+                if (contexto.Response.StatusCode == 403)
+                {
+                    _logger.LogWarning("Acceso denegado (403) a {Metodo} {Ruta} cid={Cid}", contexto.Request.Method, contexto.Request.Path.Value, correlationId);
+                }
 
                 _logger.LogInformation(
                     "{Metodo} {Ruta} respondió {Estado} en {DuracionMs} ms (usuario {UsuarioId})",
