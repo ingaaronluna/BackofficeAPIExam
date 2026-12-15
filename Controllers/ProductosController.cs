@@ -50,8 +50,9 @@ public class ProductosController : ControllerBase
 
         return CreatedAtAction(nameof(ObtenerPorId), new { id = creado.Id }, creado);
     }
-
+    
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Desactivar(int id)
     {
         var desactivado = await _service.DesactivarAsync(id);
