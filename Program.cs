@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Threading.RateLimiting;
 using BackofficeApi.Data;
 using BackofficeApi.Middleware;
@@ -20,7 +20,7 @@ builder.Host.UseSerilog((contexto, configuracion) => configuracion
 
 // Base de datos (Almacenamiento, clase 2)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Falta la cadena de conexión DefaultConnection");
+    ?? throw new InvalidOperationException("Falta la cadena de conexiÃ³n DefaultConnection");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
@@ -28,7 +28,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddControllers();
 builder.Services.AddOpenApi(options =>
 {
-    // Esquema JWT para que Swagger muestre el botón "Authorize"
+    // Esquema JWT para que Swagger muestre el botÃ³n "Authorize"
     options.AddDocumentTransformer((documento, contexto, ct) =>
     {
         documento.Components ??= new OpenApiComponents();
@@ -63,13 +63,13 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("Backoffice", policy =>
     {
-        policy.WithOrigins("http://localhost:3000")
+        policy.WithOrigins(builder.Configuration["Cors:Origen"] ?? throw new InvalidOperationException("Falta Cors:Origen"))
               .WithMethods("GET", "POST", "PUT", "DELETE")
               .WithHeaders("Content-Type", "Authorization");
     });
 });
 
-// Límite de peticiones (Unidad 4, clases 1 y 2)
+// LÃ­mite de peticiones (Unidad 4, clases 1 y 2)
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -155,3 +155,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
