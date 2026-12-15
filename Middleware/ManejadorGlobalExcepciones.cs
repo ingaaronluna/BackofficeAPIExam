@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Diagnostics;
+﻿using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,11 +22,15 @@ public class ManejadorGlobalExcepciones : IExceptionHandler
         Exception excepcion,
         CancellationToken cancelacion)
     {
+        var correlationId = contexto.Items["CorrelationId"]?.ToString()
+            ?? contexto.TraceIdentifier;
+
         _logger.LogError(
             excepcion,
-            "Excepción no controlada en {Metodo} {Ruta}",
+            "Excepcion no controlada en {Metodo} {Ruta} CID={CorrelationId}",
             contexto.Request.Method,
-            contexto.Request.Path.Value);
+            contexto.Request.Path.Value,
+            correlationId);
 
         var estado = excepcion is DbUpdateException
             ? StatusCodes.Status409Conflict
@@ -34,9 +38,10 @@ public class ManejadorGlobalExcepciones : IExceptionHandler
 
         var titulo = estado == StatusCodes.Status409Conflict
             ? "No se pudo guardar: conflicto con datos existentes"
-            : "Ocurrió un error interno";
+            : "Ocurrio un error interno";
 
         contexto.Response.StatusCode = estado;
+        contexto.Response.Headers["X-Correlation-Id"] = correlationId;
 
         return await _problemas.TryWriteAsync(new ProblemDetailsContext
         {
@@ -45,7 +50,7 @@ public class ManejadorGlobalExcepciones : IExceptionHandler
             {
                 Status = estado,
                 Title = titulo,
-                Extensions = { ["correlationId"] = contexto.Response.Headers["X-Correlation-Id"].ToString() }
+                Extensions = { ["correlationId"] = correlationId }
             }
         });
     }
