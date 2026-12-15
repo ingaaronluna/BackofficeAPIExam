@@ -1,4 +1,4 @@
-using BackofficeApi.Models;
+﻿using BackofficeApi.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace BackofficeApi.Data;
@@ -24,6 +24,8 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Producto>(e =>
         {
+            e.Property(p => p.Codigo).IsRequired().HasMaxLength(30);
+            e.HasIndex(p => p.Codigo).IsUnique();
             e.Property(p => p.Nombre).IsRequired().HasMaxLength(100);
             e.Property(p => p.Precio).HasPrecision(10, 2);
             e.Property(p => p.Activo).HasDefaultValue(true);
@@ -44,3 +46,4 @@ public class AppDbContext : DbContext
         });
     }
 }
+
