@@ -5,6 +5,6 @@ namespace BackofficeApi.Services;
 public interface IUsuarioService
 {
     Task<IEnumerable<UsuarioDto>> ListarAsync();
-    Task<UsuarioDto?> ObtenerPorIdAsync(int id);
+    Task<UsuarioDto?> ObtenerPorIdAsync(int id, bool mostrarTelefono);
     Task<UsuarioDto?> CrearAsync(UsuarioCrearDto dto);
 }

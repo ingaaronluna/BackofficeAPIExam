@@ -27,7 +27,7 @@ public class UsuariosController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UsuarioDto>> ObtenerPorId(int id)
     {
-        var usuario = await _service.ObtenerPorIdAsync(id);
+        var usuario = await _service.ObtenerPorIdAsync(id, User.IsInRole("Administrador"));
         return usuario is null ? NotFound() : Ok(usuario);
     }
 
