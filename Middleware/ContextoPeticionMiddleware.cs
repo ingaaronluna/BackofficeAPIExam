@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using Serilog.Context;
@@ -20,14 +20,24 @@ public class ContextoPeticionMiddleware
     public async Task InvokeAsync(HttpContext contexto)
     {
         var correlationId = Guid.NewGuid().ToString("N")[..8];
+
+        contexto.Items["CorrelationId"] = correlationId;
         contexto.Response.Headers[CabeceraCorrelacion] = correlationId;
+
+        contexto.Response.OnStarting(() =>
+        {
+            contexto.Response.Headers[CabeceraCorrelacion] = correlationId;
+            return Task.CompletedTask;
+        });
 
         var ip = contexto.Connection.RemoteIpAddress?.ToString() ?? "desconocido";
         var agente = contexto.Request.Headers.UserAgent.ToString();
+
         if (agente.Length > 200)
         {
             agente = agente[..200];
         }
+
         var huella = CalcularHuella(ip, agente);
 
         using (LogContext.PushProperty("CorrelationId", correlationId))
@@ -36,6 +46,7 @@ public class ContextoPeticionMiddleware
         using (LogContext.PushProperty("Huella", huella))
         {
             var reloj = Stopwatch.StartNew();
+
             try
             {
                 await _siguiente(contexto);
@@ -43,10 +54,16 @@ public class ContextoPeticionMiddleware
             finally
             {
                 reloj.Stop();
+
                 var usuario = contexto.User.FindFirst("sub")?.Value ?? "anonimo";
 
-                _logger.LogInformation(
-                    "{Metodo} {Ruta} respondió {Estado} en {DuracionMs} ms (usuario {UsuarioId})",
+                var nivel = contexto.Response.StatusCode == 403
+                    ? LogLevel.Warning
+                    : LogLevel.Information;
+
+                _logger.Log(
+                    nivel,
+                    "{Metodo} {Ruta} respondio {Estado} en {DuracionMs} ms (usuario {UsuarioId})",
                     contexto.Request.Method,
                     contexto.Request.Path.Value,
                     contexto.Response.StatusCode,
