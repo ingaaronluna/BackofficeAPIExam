@@ -18,7 +18,7 @@ public class UsuariosController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Roles = "Administrador")]
+   [Authorize(Roles = "Administrador")]
     public async Task<ActionResult<IEnumerable<UsuarioDto>>> Listar()
     {
         return Ok(await _service.ListarAsync());
