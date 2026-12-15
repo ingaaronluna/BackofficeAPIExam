@@ -154,13 +154,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapGet("/prueba-error", IResult () =>
-        throw new InvalidOperationException("Error de prueba interno"))
-        .AllowAnonymous();
-}
+
 
 app.Run();
+
 
 
