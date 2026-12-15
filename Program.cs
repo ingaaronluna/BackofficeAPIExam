@@ -67,7 +67,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("Backoffice", policy =>
     {
-        policy.WithOrigins(corsOrigen) // CAMBIO B3
+        policy.WithOrigins(corsOrigen)
               .WithMethods("GET", "POST", "PUT", "DELETE")
               .WithHeaders("Content-Type", "Authorization");
     });
