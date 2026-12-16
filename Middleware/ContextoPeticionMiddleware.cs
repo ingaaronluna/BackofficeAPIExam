@@ -45,6 +45,14 @@ public class ContextoPeticionMiddleware
                 reloj.Stop();
                 var usuario = contexto.User.FindFirst("sub")?.Value ?? "anonimo";
 
+                if(contexto.Response.StatusCode == StatusCodes.Status403Forbidden)
+                {
+                    _logger.LogWarning(
+                        "Acceso denegado (403) a {Metodo} {Ruta} (cid={Cid})",
+                        contexto.Request.Method, contexto.Request.Path.Value, correlationId);
+                }
+
+
                 _logger.LogInformation(
                     "{Metodo} {Ruta} respondió {Estado} en {DuracionMs} ms (usuario {UsuarioId})",
                     contexto.Request.Method,
