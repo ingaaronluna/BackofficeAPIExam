@@ -22,13 +22,17 @@ public class UsuarioService : IUsuarioService
     public async Task<IEnumerable<UsuarioDto>> ListarAsync()
     {
         var usuarios = await _db.Usuarios.AsNoTracking().OrderBy(u => u.Id).ToListAsync();
-        return usuarios.Select(ADto).ToList();
+        return usuarios.Select(u => ADto(u, true)).ToList();
     }
 
-    public async Task<UsuarioDto?> ObtenerPorIdAsync(int id)
+    public async Task<UsuarioDto?> ObtenerPorIdAsync(
+    int id, bool mostrarTelefono)
     {
-        var usuario = await _db.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
-        return usuario is null ? null : ADto(usuario);
+    var usuario = await _db.Usuarios
+        .AsNoTracking()
+        .FirstOrDefaultAsync(u => u.Id == id);
+
+    return usuario is null ? null : ADto(usuario, mostrarTelefono);
     }
 
     public async Task<UsuarioDto?> CrearAsync(UsuarioCrearDto dto)
@@ -55,19 +59,21 @@ public class UsuarioService : IUsuarioService
 
         _db.Usuarios.Add(usuario);
         await _db.SaveChangesAsync();
-        return ADto(usuario);
+        return ADto(usuario, true);
     }
 
-    private UsuarioDto ADto(Usuario u)
+    private UsuarioDto ADto(Usuario u, bool mostrarTelefono)
     {
         return new UsuarioDto
-        {
-            Id = u.Id,
-            Nombre = u.Nombre,
-            Email = u.Email,
-            Telefono = u.Telefono is null ? null : _cifrado.Descifrar(u.Telefono),
-            Rol = u.Rol,
-            FechaCreacion = u.FechaCreacion
-        };
+    {
+        Id = u.Id,
+        Nombre = u.Nombre,
+        Email = u.Email,
+        Telefono = mostrarTelefono && u.Telefono != null
+            ? _cifrado.Descifrar(u.Telefono)
+            : null,
+        Rol = u.Rol,
+        FechaCreacion = u.FechaCreacion
+    };
     }
 }

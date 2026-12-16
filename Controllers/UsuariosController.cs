@@ -27,12 +27,16 @@ public class UsuariosController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UsuarioDto>> ObtenerPorId(int id)
     {
-        var usuario = await _service.ObtenerPorIdAsync(id);
+        bool esAdministrador = User.IsInRole("Administrador");
+
+        var usuario = await _service.ObtenerPorIdAsync(
+        id, esAdministrador);
+
         return usuario is null ? NotFound() : Ok(usuario);
     }
 
     [HttpPost]
-    [Authorize(Roles = "Administrador")]
+    //[Authorize(Roles = "Administrador")]
     public async Task<ActionResult<UsuarioDto>> Crear(UsuarioCrearDto dto)
     {
         var creado = await _service.CrearAsync(dto);

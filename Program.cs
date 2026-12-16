@@ -21,9 +21,20 @@ builder.Host.UseSerilog((contexto, configuracion) => configuracion
 // Base de datos (Almacenamiento, clase 2)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Falta la cadena de conexión DefaultConnection");
-
 builder.Services.AddDbContext<AppDbContext>(options =>
+<<<<<<< HEAD
+<<<<<<< Updated upstream
     options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 42))));
+=======
+    options.UseMySql(connectionString,new MySqlServerVersion(new Version(8,0,42))));
+//builder.Services.AddDbContext<AppDbContext>(options =>
+    //options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+>>>>>>> Stashed changes
+=======
+    options.UseMySql(connectionString,new MySqlServerVersion(new Version(8,0,42))));
+//builder.Services.AddDbContext<AppDbContext>(options =>
+    //options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+>>>>>>> ParteB
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi(options =>

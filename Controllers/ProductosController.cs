@@ -52,6 +52,7 @@ public class ProductosController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<IActionResult> Desactivar(int id)
     {
         var desactivado = await _service.DesactivarAsync(id);
