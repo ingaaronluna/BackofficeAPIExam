@@ -27,7 +27,7 @@ CORS, límite de peticiones, Serilog, middleware de contexto y manejo global de 
    ```
    Guarda los secretos reemplazando `SU_CLAVE`, `CLAVE_CIFRADO` y `CLAVE_JWT`:
    ```powershell
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=backoffice_db;User=backoffice_user;Password=SU_CLAVE"
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=backoffice_db;User=backoffice_user;Password=12345678;SslMode=None;AllowPublicKeyRetrieval=True;"
    dotnet user-secrets set "Cifrado:Clave" "CLAVE_CIFRADO"
    dotnet user-secrets set "Jwt:Clave" "CLAVE_JWT"
    ```
