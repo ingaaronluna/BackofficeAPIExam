@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using BackofficeApi.Dtos;
 using BackofficeApi.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -12,22 +13,22 @@ public class UsuariosController : ControllerBase
 {
     private readonly IUsuarioService _service;
 
-    public UsuariosController(IUsuarioService service)
-    {
-        _service = service;
-    }
+    public UsuariosController(IUsuarioService service) => _service = service;
 
     [HttpGet]
     [Authorize(Roles = "Administrador")]
     public async Task<ActionResult<IEnumerable<UsuarioDto>>> Listar()
-    {
-        return Ok(await _service.ListarAsync());
-    }
+        => Ok(await _service.ListarAsync(incluirTelefono: true));
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UsuarioDto>> ObtenerPorId(int id)
     {
-        var usuario = await _service.ObtenerPorIdAsync(id);
+        var esAdmin = User.IsInRole("Administrador");
+        var sub = User.FindFirstValue("sub");
+        if (!esAdmin && (!int.TryParse(sub, out var usuarioId) || usuarioId != id))
+            return Forbid();
+
+        var usuario = await _service.ObtenerPorIdAsync(id, incluirTelefono: esAdmin);
         return usuario is null ? NotFound() : Ok(usuario);
     }
 
@@ -37,9 +38,7 @@ public class UsuariosController : ControllerBase
     {
         var creado = await _service.CrearAsync(dto);
         if (creado is null)
-        {
             return Conflict(new { mensaje = "Ya existe un usuario con ese correo" });
-        }
 
         return CreatedAtAction(nameof(ObtenerPorId), new { id = creado.Id }, creado);
     }

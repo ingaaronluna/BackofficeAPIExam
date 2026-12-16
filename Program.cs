@@ -61,9 +61,11 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 // CORS (Unidad 4, clase 1)
 builder.Services.AddCors(options =>
 {
+    var origenCors = builder.Configuration["Cors:Origen"]
+        ?? throw new InvalidOperationException("Falta la configuración Cors:Origen");
     options.AddPolicy("Backoffice", policy =>
     {
-        policy.WithOrigins("http://localhost:3000")
+        policy.WithOrigins(origenCors)
               .WithMethods("GET", "POST", "PUT", "DELETE")
               .WithHeaders("Content-Type", "Authorization");
     });

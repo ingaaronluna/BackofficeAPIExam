@@ -19,16 +19,16 @@ public class UsuarioService : IUsuarioService
         _cifrado = cifrado;
     }
 
-    public async Task<IEnumerable<UsuarioDto>> ListarAsync()
+    public async Task<IEnumerable<UsuarioDto>> ListarAsync(bool incluirTelefono)
     {
         var usuarios = await _db.Usuarios.AsNoTracking().OrderBy(u => u.Id).ToListAsync();
-        return usuarios.Select(ADto).ToList();
+        return usuarios.Select(u => ADto(u, incluirTelefono)).ToList();
     }
 
-    public async Task<UsuarioDto?> ObtenerPorIdAsync(int id)
+    public async Task<UsuarioDto?> ObtenerPorIdAsync(int id, bool incluirTelefono)
     {
         var usuario = await _db.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
-        return usuario is null ? null : ADto(usuario);
+        return usuario is null ? null : ADto(usuario, incluirTelefono);
     }
 
     public async Task<UsuarioDto?> CrearAsync(UsuarioCrearDto dto)
@@ -55,17 +55,17 @@ public class UsuarioService : IUsuarioService
 
         _db.Usuarios.Add(usuario);
         await _db.SaveChangesAsync();
-        return ADto(usuario);
+        return ADto(usuario, incluirTelefono: false);
     }
 
-    private UsuarioDto ADto(Usuario u)
+    private UsuarioDto ADto(Usuario u, bool incluirTelefono)
     {
         return new UsuarioDto
         {
             Id = u.Id,
             Nombre = u.Nombre,
             Email = u.Email,
-            Telefono = u.Telefono is null ? null : _cifrado.Descifrar(u.Telefono),
+            Telefono = !incluirTelefono || u.Telefono is null ? null : _cifrado.Descifrar(u.Telefono),
             Rol = u.Rol,
             FechaCreacion = u.FechaCreacion
         };

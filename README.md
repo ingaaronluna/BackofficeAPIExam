@@ -1,68 +1,74 @@
-# BackofficeApi (base limpia)
+# BackofficeApi – proyecto preparado
 
-API del backoffice de Tecnologías web 1, reconstruida solo con lo visto en los codelabs:
-EF Core + MySQL, Secret Manager, hash de contraseñas, cifrado AES-GCM del teléfono, JWT con roles,
-CORS, límite de peticiones, Serilog, middleware de contexto y manejo global de errores.
+Proyecto base del examen de Tecnologías Web 1 con los cambios de A1, A2, B1, B2, B3, C1 y C3 integrados. La comprobación de C2 se documenta en `pruebas.md`; el endpoint temporal se debe agregar solo para probarlo y retirarse inmediatamente después.
 
 ## Requisitos
-.NET 10 SDK, MySQL, Git, `dotnet-ef` (`dotnet tool install --global dotnet-ef`).
 
-## Puesta en marcha
-1. Base de datos (una sola vez, como root):
-   ```sql
-   CREATE DATABASE backoffice_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE USER 'backoffice_user'@'localhost' IDENTIFIED BY 'SU_CLAVE';
-   GRANT ALL PRIVILEGES ON backoffice_db.* TO 'backoffice_user'@'localhost';
-   FLUSH PRIVILEGES;
-   ```
-2. Secretos. Ejecuta los comandos dentro de la carpeta del proyecto
-   (donde está `BackofficeApi.csproj`), que ya trae su `UserSecretsId`.
+- .NET SDK 10 (el proyecto base apunta a `net10.0`).
+- MySQL.
+- Git.
+- Herramienta EF: `dotnet tool install --global dotnet-ef`.
 
-   Genera **dos claves distintas** (una para `Cifrado:Clave` y otra para `Jwt:Clave`) ejecutando
-   este script en PowerShell dos veces; cada ejecución imprime una clave aleatoria de 32 bytes en Base64:
-   ```powershell
-   $bytes = New-Object byte[] 32
-   [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-   [Convert]::ToBase64String($bytes)
-   ```
-   Guarda los secretos reemplazando `SU_CLAVE`, `CLAVE_CIFRADO` y `CLAVE_JWT`:
-   ```powershell
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=backoffice_db;User=backoffice_user;Password=SU_CLAVE"
-   dotnet user-secrets set "Cifrado:Clave" "CLAVE_CIFRADO"
-   dotnet user-secrets set "Jwt:Clave" "CLAVE_JWT"
-   ```
-   Comprueba que quedaron guardados con `dotnet user-secrets list`.
+## Configuración de secretos
 
-   > Los secretos solo se cargan en el entorno `Development`, que ya viene configurado en
-   > `Properties/launchSettings.json`. Si falta ese archivo, `dotnet run` falla con
-   > "Falta la cadena de conexión DefaultConnection".
-3. Migración inicial y base:
-   ```bash
-   dotnet ef migrations add Inicial
-   dotnet ef database update
-   ```
-4. Primer administrador. Como crear usuarios exige ser administrador, la primera vez:
-   - Comenta temporalmente `[Authorize(Roles = "Administrador")]` del `POST` de `UsuariosController`.
-   - Crea el usuario con `POST /api/usuarios`.
-   - Promuévelo: `UPDATE Usuarios SET Rol = 'Administrador' WHERE Email = 'ana@correo.com';`
-   - Restaura el atributo.
-5. `dotnet run` (escucha en `http://localhost:5000`) y prueba con:
-   - **Swagger**: abre http://localhost:5000/swagger, llama a `POST /api/Auth/login`, copia el token,
-     pulsa **Authorize** y pégalo (sin escribir "Bearer").
-   - **`backoffice.http`**: desde VS Code (extensión REST Client) o Visual Studio.
+No guardes contraseñas ni claves en `appsettings.json`. Desde la carpeta que contiene `BackofficeApi.csproj`, genera dos claves aleatorias distintas de 32 bytes en Base64 para cifrado y JWT. En PowerShell:
 
-## Estructura
-- `Models/`, `Data/AppDbContext.cs`: entidades Categoria, Producto (con `Activo`), Usuario.
-- `Dtos/`, `Services/`, `Controllers/`: Auth, Categorias, Productos, Usuarios.
-- `Middleware/`: `ContextoPeticionMiddleware` (cid, IP, huella, duración) y `ManejadorGlobalExcepciones`.
-- Logs en `logs/` (ignorado por Git).
+```powershell
+$bytes = New-Object byte[] 32
+[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+```
 
-## Reglas de acceso
-| Endpoint | Acceso |
-|---|---|
-| POST /api/auth/login | Público, 5 intentos/min por IP (429) |
-| GET categorías y productos | Autenticado |
-| Crear/editar/eliminar categoría, crear producto | Administrador |
-| DELETE producto (baja lógica) | Autenticado (el examen pide restringirlo al administrador) |
-| GET /api/usuarios, POST /api/usuarios | Administrador |
-| GET /api/usuarios/{id} | Autenticado (el examen pide limitarlo al propio usuario o al administrador) |
+Repite el bloque para obtener otra clave. Guarda los tres valores con Secret Manager:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=backoffice_db;User=backoffice_user;Password=TU_PASSWORD"
+dotnet user-secrets set "Cifrado:Clave" "BASE64_CIFRADO"
+dotnet user-secrets set "Jwt:Clave" "BASE64_JWT"
+dotnet user-secrets list
+```
+
+`Properties/launchSettings.json` inicia el entorno `Development`, por lo que ASP.NET Core carga los User Secrets. En otros entornos usa variables de entorno equivalentes, por ejemplo `ConnectionStrings__DefaultConnection`, `Cifrado__Clave`, `Jwt__Clave` y `Cors__Origen`.
+
+## Base de datos y migración
+
+Crea la base y el usuario MySQL con permisos solo sobre esa base. Si partes de una base nueva, genera la migración inicial desde el modelo actualizado y aplícala:
+
+```bash
+dotnet ef migrations add Inicial
+dotnet ef database update
+```
+
+Si ya tienes la tabla `Productos` creada con el esquema anterior, revisa y ejecuta `sql/AgregarCodigoAProducto.sql` sobre una copia de la base. Ese script asigna `LEG-{Id}` a los productos existentes y crea el índice único. El ZIP original no contenía una carpeta `Migrations` ni un snapshot EF; por eso no se presenta una migración EF generada como si hubiera sido compilada. Después de establecer una migración base real, puedes generar y versionar una migración EF incremental con `dotnet ef migrations add AgregarCodigoAProducto`.
+
+## Primer administrador
+
+El POST de `UsuariosController` está protegido para administradores. Para crear el primer administrador en una instalación vacía:
+1. Comenta temporalmente `[Authorize(Roles = "Administrador")]` del POST de `UsuariosController`.
+2. Crea el usuario con `POST /api/usuarios`.
+3. Promueve esa cuenta en MySQL, por ejemplo: `UPDATE Usuarios SET Rol = 'Administrador' WHERE Email = 'admin@correo.com';`.
+4. Restaura el atributo y reinicia la API.
+
+## Ejecutar
+
+```bash
+dotnet run
+```
+
+La configuración de lanzamiento usa `http://localhost:5000`. Swagger está disponible en `/swagger` en Development. El origen CORS se configura en `Cors:Origen` de `appsettings.json` o desde configuración externa.
+
+## Cambios incluidos
+
+- **A1:** `Producto.Codigo`, validación obligatoria y máximo 30 caracteres, índice único en `AppDbContext`, DTOs y servicio.
+- **A2:** teléfono descifrado solo para administradores; `null` para usuarios comunes.
+- **A3:** no hay secretos en `appsettings.json`; instrucciones de Secret Manager/variables de entorno.
+- **B1:** DELETE de productos requiere rol `Administrador`.
+- **B2:** GET de usuario compara el ID solicitado con el claim JWT `sub`; administrador puede consultar cualquiera.
+- **B3:** CORS lee `Cors:Origen`.
+- **C1:** cada respuesta 403 genera un Warning con método, ruta y `cid`.
+- **C2:** procedimiento de prueba temporal y retirada en `pruebas.md`.
+- **C3:** análisis del archivo de incidentes en `respuestas.md`.
+
+## Verificación
+
+Sigue `pruebas.md` para probar respuestas HTTP, autorización, código único, teléfono, CORS, logs y excepción temporal. No se afirma que el proyecto haya sido compilado o probado en este entorno porque no está instalado el SDK de .NET.

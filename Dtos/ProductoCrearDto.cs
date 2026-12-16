@@ -4,6 +4,10 @@ namespace BackofficeApi.Dtos;
 
 public class ProductoCrearDto
 {
+    [Required(ErrorMessage = "El código es obligatorio")]
+    [StringLength(30, ErrorMessage = "El código no puede superar 30 caracteres")]
+    public string Codigo { get; set; } = string.Empty;
+
     [Required(ErrorMessage = "El nombre es obligatorio")]
     [StringLength(100)]
     public string Nombre { get; set; } = string.Empty;
