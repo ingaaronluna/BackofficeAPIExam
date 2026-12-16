@@ -58,6 +58,11 @@ public class UsuarioService : IUsuarioService
         return ADto(usuario);
     }
 
+    public async Task<IEnumerable<UsuarioDto>> ListarSinNumeroAsync ()
+    {
+        var usuarios = await _db.Usuarios.AsNoTracking().OrderBy(u => u.Id).ToListAsync();
+        return usuarios.Select(ADto2).ToList();
+    }
     private UsuarioDto ADto(Usuario u)
     {
         return new UsuarioDto
@@ -66,6 +71,18 @@ public class UsuarioService : IUsuarioService
             Nombre = u.Nombre,
             Email = u.Email,
             Telefono = u.Telefono is null ? null : _cifrado.Descifrar(u.Telefono),
+            Rol = u.Rol,
+            FechaCreacion = u.FechaCreacion
+        };
+    }
+    private UsuarioDto ADto2(Usuario u)
+    {
+        return new UsuarioDto
+        {
+            Id = u.Id,
+            Nombre = u.Nombre,
+            Email = u.Email,
+
             Rol = u.Rol,
             FechaCreacion = u.FechaCreacion
         };

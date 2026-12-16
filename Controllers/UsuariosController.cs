@@ -19,10 +19,13 @@ public class UsuariosController : ControllerBase
     }
 
     [HttpGet]
-   [Authorize(Roles = "Administrador")]
+   [Authorize(Roles = "Administrador, Usuario")]
     public async Task<ActionResult<IEnumerable<UsuarioDto>>> Listar()
     {
-        return Ok(await _service.ListarAsync());
+        var usuario = User.IsInRole("Administrador");
+        if (usuario)
+        { return Ok(await _service.ListarAsync()); }
+        else { return Ok(await _service.ListarSinNumeroAsync()); }
     }
 
     [HttpGet("{id:int}")]
