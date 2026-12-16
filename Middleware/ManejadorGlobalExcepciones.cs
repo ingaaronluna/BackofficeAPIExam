@@ -36,6 +36,9 @@ public class ManejadorGlobalExcepciones : IExceptionHandler
             ? "No se pudo guardar: conflicto con datos existentes"
             : "Ocurrió un error interno";
 
+        var correlationId = contexto.Items["CorrelationId"]?.ToString()
+            ?? contexto.Response.Headers["X-Correlation-Id"].ToString();
+
         contexto.Response.StatusCode = estado;
 
         return await _problemas.TryWriteAsync(new ProblemDetailsContext
@@ -45,7 +48,7 @@ public class ManejadorGlobalExcepciones : IExceptionHandler
             {
                 Status = estado,
                 Title = titulo,
-                Extensions = { ["correlationId"] = contexto.Response.Headers["X-Correlation-Id"].ToString() }
+                Extensions = { ["correlationId"] = correlationId }
             }
         });
     }
