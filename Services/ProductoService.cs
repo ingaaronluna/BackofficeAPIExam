@@ -35,8 +35,7 @@ public class ProductoService : IProductoService
                 Stock = p.Stock,
                 Activo = p.Activo,
                 CategoriaId = p.CategoriaId,
-                CategoriaNombre = p.Categoria!.Nombre,
-                Codigo = p.Codigo
+                CategoriaNombre = p.Categoria!.Nombre
             })
             .ToListAsync();
     }
@@ -54,8 +53,7 @@ public class ProductoService : IProductoService
                 Stock = p.Stock,
                 Activo = p.Activo,
                 CategoriaId = p.CategoriaId,
-                CategoriaNombre = p.Categoria!.Nombre,
-                Codigo = p.Codigo
+                CategoriaNombre = p.Categoria!.Nombre
             })
             .FirstOrDefaultAsync();
     }
@@ -73,8 +71,7 @@ public class ProductoService : IProductoService
             Nombre = dto.Nombre,
             Precio = dto.Precio,
             Stock = dto.Stock,
-            CategoriaId = dto.CategoriaId,
-            Codigo = dto.Codigo
+            CategoriaId = dto.CategoriaId
         };
 
         _db.Productos.Add(producto);
