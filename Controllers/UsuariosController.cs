@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using BackofficeApi.Dtos;
 using BackofficeApi.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -27,6 +28,17 @@ public class UsuariosController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UsuarioDto>> ObtenerPorId(int id)
     {
+        var esAdmin = User.IsInRole("Administrador");
+        var subValor = User.FindFirstValue("sub") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!esAdmin)
+        {
+            if (!int.TryParse(subValor, out var usuarioIdToken) || usuarioIdToken != id)
+            {
+                return Forbid();
+            }
+        }
+
         var usuario = await _service.ObtenerPorIdAsync(id);
         return usuario is null ? NotFound() : Ok(usuario);
     }
