@@ -158,9 +158,4 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.MapGet("/api/prueba-error", () =>
-{
-    throw new InvalidOperationException("Error provocado a propósito para probar C2");
-});
-
 app.Run();
