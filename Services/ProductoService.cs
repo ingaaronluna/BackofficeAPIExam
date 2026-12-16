@@ -30,6 +30,7 @@ public class ProductoService : IProductoService
             .Select(p => new ProductoDto
             {
                 Id = p.Id,
+                Codigo = p.Codigo,
                 Nombre = p.Nombre,
                 Precio = p.Precio,
                 Stock = p.Stock,
@@ -48,6 +49,7 @@ public class ProductoService : IProductoService
             .Select(p => new ProductoDto
             {
                 Id = p.Id,
+                Codigo = p.Codigo,
                 Nombre = p.Nombre,
                 Precio = p.Precio,
                 Stock = p.Stock,
@@ -61,6 +63,7 @@ public class ProductoService : IProductoService
     public async Task<ProductoDto?> CrearAsync(ProductoCrearDto dto)
     {
         var categoriaExiste = await _db.Categorias.AnyAsync(c => c.Id == dto.CategoriaId);
+
         if (!categoriaExiste)
         {
             return null;
@@ -68,6 +71,7 @@ public class ProductoService : IProductoService
 
         var producto = new Producto
         {
+            Codigo = dto.Codigo,
             Nombre = dto.Nombre,
             Precio = dto.Precio,
             Stock = dto.Stock,
@@ -83,6 +87,7 @@ public class ProductoService : IProductoService
     public async Task<bool> DesactivarAsync(int id)
     {
         var producto = await _db.Productos.FindAsync(id);
+
         if (producto is null || !producto.Activo)
         {
             return false;
@@ -90,6 +95,7 @@ public class ProductoService : IProductoService
 
         producto.Activo = false;
         await _db.SaveChangesAsync();
+
         return true;
     }
 }

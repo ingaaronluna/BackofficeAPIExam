@@ -1,7 +1,9 @@
-namespace BackofficeApi.Dtos;
+﻿namespace BackofficeApi.Dtos;
 
 public class ProductoDto
 {
+    public string Codigo { get; set; } = string.Empty;
+
     public int Id { get; set; }
     public string Nombre { get; set; } = string.Empty;
     public decimal Precio { get; set; }
@@ -10,3 +12,4 @@ public class ProductoDto
     public int CategoriaId { get; set; }
     public string CategoriaNombre { get; set; } = string.Empty;
 }
+
