@@ -8,6 +8,10 @@ public class ProductoCrearDto
     [StringLength(100)]
     public string Nombre { get; set; } = string.Empty;
 
+    [Required]
+    [StringLength(30)]
+    public string Codigo { get; set; } = string.Empty;
+
     [Range(0.01, 999999.99, ErrorMessage = "El precio debe ser mayor que cero")]
     public decimal Precio { get; set; }
 

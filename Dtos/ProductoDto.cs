@@ -8,5 +8,6 @@ public class ProductoDto
     public int Stock { get; set; }
     public bool Activo { get; set; }
     public int CategoriaId { get; set; }
+    public string Codigo { get; set; } = string.Empty;
     public string CategoriaNombre { get; set; } = string.Empty;
 }
