@@ -7,6 +7,7 @@ namespace BackofficeApi.Middleware;
 
 public class ContextoPeticionMiddleware
 {
+    public const string ClaveCorrelacion = "CorrelationId";
     private const string CabeceraCorrelacion = "X-Correlation-Id";
     private readonly RequestDelegate _siguiente;
     private readonly ILogger<ContextoPeticionMiddleware> _logger;
@@ -20,6 +21,7 @@ public class ContextoPeticionMiddleware
     public async Task InvokeAsync(HttpContext contexto)
     {
         var correlationId = Guid.NewGuid().ToString("N")[..8];
+        contexto.Items[ClaveCorrelacion] = correlationId;
         contexto.Response.Headers[CabeceraCorrelacion] = correlationId;
 
         var ip = contexto.Connection.RemoteIpAddress?.ToString() ?? "desconocido";
