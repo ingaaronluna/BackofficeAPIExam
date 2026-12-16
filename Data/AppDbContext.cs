@@ -27,6 +27,9 @@ public class AppDbContext : DbContext
             e.Property(p => p.Nombre).IsRequired().HasMaxLength(100);
             e.Property(p => p.Precio).HasPrecision(10, 2);
             e.Property(p => p.Activo).HasDefaultValue(true);
+            //Restriccion appdbcontext parte A
+            e.Property(p => p.Codigo).IsRequired().HasMaxLength(30);
+            e.HasIndex(p => p.Codigo).IsUnique();
             e.HasOne(p => p.Categoria)
                 .WithMany(c => c.Productos)
                 .HasForeignKey(p => p.CategoriaId)

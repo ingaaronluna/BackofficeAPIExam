@@ -9,4 +9,6 @@ public class ProductoDto
     public bool Activo { get; set; }
     public int CategoriaId { get; set; }
     public string CategoriaNombre { get; set; } = string.Empty;
+    //agg creado codigo a dto
+    public string Codigo { get; set; } = string.Empty;
 }

@@ -31,6 +31,12 @@ public class UsuarioService : IUsuarioService
         return usuario is null ? null : ADto(usuario);
     }
 
+    public async Task<UsuarioDto?> ObtenerPorIdTelefonoConCifrarAsync(int id)
+    {
+        var usuario = await _db.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
+        return usuario is null ? null : ADtoConCifrado(usuario);
+    }
+
     public async Task<UsuarioDto?> CrearAsync(UsuarioCrearDto dto)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
@@ -66,6 +72,19 @@ public class UsuarioService : IUsuarioService
             Nombre = u.Nombre,
             Email = u.Email,
             Telefono = u.Telefono is null ? null : _cifrado.Descifrar(u.Telefono),
+            Rol = u.Rol,
+            FechaCreacion = u.FechaCreacion
+        };
+    }
+
+    private UsuarioDto ADtoConCifrado(Usuario u)
+    {
+        return new UsuarioDto
+        {
+            Id = u.Id,
+            Nombre = u.Nombre,
+            Email = u.Email,
+            Telefono = u.Telefono,
             Rol = u.Rol,
             FechaCreacion = u.FechaCreacion
         };
