@@ -25,11 +25,21 @@ public class UsuariosController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Administrador")]
     public async Task<ActionResult<UsuarioDto>> ObtenerPorId(int id)
     {
         var usuario = await _service.ObtenerPorIdAsync(id);
         return usuario is null ? NotFound() : Ok(usuario);
     }
+
+
+    [HttpGet("/user/{id:int}")]
+    public async Task<ActionResult<UsuarioDto>> ObtenerPorIdTelefonoConCifrar(int id)
+    {
+        var usuario = await _service.ObtenerPorIdTelefonoConCifrarAsync(id);
+        return usuario is null ? NotFound() : Ok(usuario);
+    }
+
 
     [HttpPost]
     [Authorize(Roles = "Administrador")]
