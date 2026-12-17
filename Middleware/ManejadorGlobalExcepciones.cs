@@ -37,6 +37,8 @@ public class ManejadorGlobalExcepciones : IExceptionHandler
             : "Ocurrió un error interno";
 
         contexto.Response.StatusCode = estado;
+        var correlationId = contexto.Items["CorrelationId"]?.ToString() ?? contexto.TraceIdentifier;
+        contexto.Response.Headers["X-Correlation-Id"] = correlationId;
 
         return await _problemas.TryWriteAsync(new ProblemDetailsContext
         {
@@ -45,7 +47,7 @@ public class ManejadorGlobalExcepciones : IExceptionHandler
             {
                 Status = estado,
                 Title = titulo,
-                Extensions = { ["correlationId"] = contexto.Response.Headers["X-Correlation-Id"].ToString() }
+                Extensions = { ["correlationId"] = correlationId }
             }
         });
     }

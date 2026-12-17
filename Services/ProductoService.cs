@@ -30,6 +30,7 @@ public class ProductoService : IProductoService
             .Select(p => new ProductoDto
             {
                 Id = p.Id,
+                Codigo = p.Codigo,
                 Nombre = p.Nombre,
                 Precio = p.Precio,
                 Stock = p.Stock,
@@ -48,6 +49,7 @@ public class ProductoService : IProductoService
             .Select(p => new ProductoDto
             {
                 Id = p.Id,
+                Codigo = p.Codigo,
                 Nombre = p.Nombre,
                 Precio = p.Precio,
                 Stock = p.Stock,
@@ -69,6 +71,7 @@ public class ProductoService : IProductoService
         var producto = new Producto
         {
             Nombre = dto.Nombre,
+            Codigo = dto.Codigo,
             Precio = dto.Precio,
             Stock = dto.Stock,
             CategoriaId = dto.CategoriaId
